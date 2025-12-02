@@ -191,7 +191,7 @@ void piSendData(void)
     piMsgDummyMessageTx.time_us = micros();
 
     // keep roll as before
-    piMsgDummyMessageTx.roll  = (double)throttle_msg;
+    piMsgDummyMessageTx.roll  = (double)eagle_throttle_d;
 
     // NEW: echo lastOffboardZ back to the computer via roll1
     piMsgDummyMessageTx.roll1 = (double)lastOffboardZ;
