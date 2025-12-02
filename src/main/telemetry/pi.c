@@ -96,6 +96,16 @@ static portSharing_e piPortSharing;
 // NEW: store last z from OFFBOARD_POSE
 float lastOffboardZ = 0.0f;
 
+// New variable for offboardmode
+uint8_t eagle_active_offboard = 0;
+float eagle_throttle_d      = 0.0f;
+fp_quaternion_t eagle_att_sp = {
+    .w = 1.0f,
+    .x = 0.0f,
+    .y = 0.0f,
+    .z = 0.0f,
+};
+
 // wrapper for serialWrite
 static void serialWriter(uint8_t byte) { serialWrite(piPort, byte); }
 
@@ -245,9 +255,22 @@ static void processNewMessage(uint8_t msgId)
         }
 #endif
 
-        // Add more cases here if you want to receive other PI messages
-        // case PI_MSG_EXTERNAL_POSE_ID: ...
-        // case PI_MSG_POS_SETPOINT_ID: ...
+#if (PI_MSG_EAGLE_ATTITUDE_MODE & PI_RX)
+        case PI_MSG_EAGLE_ATTITUDE_ID: {
+            extern pi_EAGLE_ATTITUDE_t *piMsgEagleAttitudeRx;
+            if (piMsgEagleAttitudeRx) {
+
+                eagle_active_offboard = piMsgEagleAttitudeRx->active_offboard;
+                eagle_throttle_d     = piMsgEagleAttitudeRx->throttle_d;
+
+                eagle_att_sp.w = piMsgEagleAttitudeRx->qw_d;
+                eagle_att_sp.x = piMsgEagleAttitudeRx->qx_d;
+                eagle_att_sp.y = piMsgEagleAttitudeRx->qy_d;
+                eagle_att_sp.z = piMsgEagleAttitudeRx->qz_d;
+            }
+            break;
+        }
+#endif
 
         default:
             break;

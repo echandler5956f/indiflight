@@ -28,7 +28,14 @@
 #pragma once
 
 #include <string.h>
+#include "common/maths.h"
+
 extern float lastOffboardZ;
+
+// Desired attitude commands
+extern fp_quaternion_t eagle_att_sp;
+extern float last_throttle_d;
+extern uint32_t last_active_offboard;
 
 void initPiTelemetry(void);
 void handlePiTelemetry(void);

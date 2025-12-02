@@ -236,12 +236,13 @@ void getSetpoints(timeUs_t current) {
 
         // get proper yaw
         float Psi = getYawWithoutSingularity();
+        //float Psi = 0.0f;
 
         // find tilt axis --> this can be done better! 
         // Now combined XY input gives bigger tilt angle before limiting,
         // which results in a sort of radial deadzone past the x*y=1 circle
-        float roll = getRcDeflection(ROLL);
-        float pitch = getRcDeflection(PITCH);
+        float roll = 0.0f;
+        float pitch = 0.0f;
         float maxTilt = indiRun.manualMaxTilt;
 
         fp_vector_t axis = {
@@ -273,7 +274,7 @@ void getSetpoints(timeUs_t current) {
         indiRun.spfSpBody.V.Z *= (-indiRun.manualMaxUpwardsSpf);
 
         // get yaw rate
-        indiRun.rateSpBodyCommanded = coordinatedYaw(DEGREES_TO_RADIANS(getSetpointRate(YAW)));
+        //indiRun.rateSpBodyCommanded = coordinatedYaw(DEGREES_TO_RADIANS(getSetpointRate(YAW)));
 
     } else {
         // Get values of the trottle just to have a bag
@@ -481,15 +482,15 @@ void getMotorCommands(timeUs_t current) {
     // compute pseudocontrol
     indiRun.dv[0] = 0.f;
     indiRun.dv[1] = 0.f;
-    indiRun.dv[2] = indiRun.spfSpBody.V.Z - doIndi * indiRun.spf_fs.V.Z;
-    indiRun.dv[3] = indiRun.rateDotSpBody.V.X - doIndi * indiRun.rateDot_fs.V.X;
-    indiRun.dv[4] = indiRun.rateDotSpBody.V.Y - doIndi * indiRun.rateDot_fs.V.Y;
-    indiRun.dv[5] = indiRun.rateDotSpBody.V.Z - doIndi * indiRun.rateDot_fs.V.Z;
+    //indiRun.dv[2] = indiRun.spfSpBody.V.Z - doIndi * indiRun.spf_fs.V.Z;
+    //indiRun.dv[3] = indiRun.rateDotSpBody.V.X - doIndi * indiRun.rateDot_fs.V.X;
+    //indiRun.dv[4] = indiRun.rateDotSpBody.V.Y - doIndi * indiRun.rateDot_fs.V.Y;
+    //indiRun.dv[5] = indiRun.rateDotSpBody.V.Z - doIndi * indiRun.rateDot_fs.V.Z;
   //
-    //indiRun.dv[2] = indiRun.spfSpBody.V.Z;
-    //indiRun.dv[3] = indiRun.rateDotSpBody.V.X;
-    //indiRun.dv[4] = indiRun.rateDotSpBody.V.Y;
-    //indiRun.dv[5] = indiRun.rateDotSpBody.V.Z;
+    indiRun.dv[2] = indiRun.spfSpBody.V.Z;
+    indiRun.dv[3] = indiRun.rateDotSpBody.V.X;
+    indiRun.dv[4] = indiRun.rateDotSpBody.V.Y;
+    indiRun.dv[5] = indiRun.rateDotSpBody.V.Z;
 
     // add in G2 contributions G2 * omega_dot
     for (int j=0; j < 3; j++) {
