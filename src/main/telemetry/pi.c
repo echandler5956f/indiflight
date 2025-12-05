@@ -173,32 +173,31 @@ void checkPiTelemetryState(void)
     }
 }
 
-void piSendIMU(void)
+// Sending the desired attitude from RC or any source that is activate
+void piSendEagleRcAttitude(void)
 {
-    piMsgImuTx.time_us = micros();
-    piMsgImuTx.roll  = DEGREES_TO_RADIANS(gyro.gyroADCf[0]);
-    piMsgImuTx.pitch = DEGREES_TO_RADIANS(gyro.gyroADCf[1]);
-    piMsgImuTx.yaw   = DEGREES_TO_RADIANS(gyro.gyroADCf[2]);
-    piMsgImuTx.x = GRAVITYf * ((float)acc.accADC[0]) / ((float)acc.dev.acc_1G);
-    piMsgImuTx.y = GRAVITYf * ((float)acc.accADC[1]) / ((float)acc.dev.acc_1G);
-    piMsgImuTx.z = GRAVITYf * ((float)acc.accADC[2]) / ((float)acc.dev.acc_1G);
-    
-    piSendMsg(&piMsgImuTx, &serialWriter);
+#if (PI_MODE & PI_TX) && (PI_MSG_EAGLE_RC_ATTITUDE_MODE & PI_TX)
+    extern pi_EAGLE_RC_ATTITUDE_t piMsgEagleRcAttitudeTx;
+
+    // timestamp
+    piMsgEagleRcAttitudeTx.time_us = micros();
+
+    // Read INDI setpoints directly from indiRun
+    // throttle: use spfSpBody.V.Z (same value INDI uses internally)
+    piMsgEagleRcAttitudeTx.throttle_d = indiRun.spfSpBody.V.Z;
+
+    // attitude setpoint quaternion in NED
+    piMsgEagleRcAttitudeTx.qw_d = indiRun.attSpNed.w;
+    piMsgEagleRcAttitudeTx.qx_d = indiRun.attSpNed.x;
+    piMsgEagleRcAttitudeTx.qy_d = indiRun.attSpNed.y;
+    piMsgEagleRcAttitudeTx.qz_d = indiRun.attSpNed.z;
+
+    // send over pi-protocol
+    piSendMsg(&piMsgEagleRcAttitudeTx, &serialWriter);
+#endif
 }
 
-void piSendData(void)
-{
-    piMsgDummyMessageTx.time_us = micros();
-
-    // keep roll as before
-    piMsgDummyMessageTx.roll  = (double)eagle_throttle_d;
-
-    // NEW: echo lastOffboardZ back to the computer via roll1
-    piMsgDummyMessageTx.roll1 = (double)lastOffboardZ;
-
-    piSendMsg(&piMsgDummyMessageTx, &serialWriter);
-}
-
+// Sending Internal states quadrotors
 void piSendEagleStates(void)
 {
 #if (PI_MODE & PI_TX) && (PI_MSG_EAGLE_STATES_MODE & PI_TX)
@@ -220,11 +219,6 @@ void piSendEagleStates(void)
     fp_quaternion_t attEstNed;
     getAttitudeQuaternion(&attEstNed);
 
-    //piMsgEagleStatesTx.qw = indiRun.attSpNed.w;
-    //piMsgEagleStatesTx.qx = indiRun.attSpNed.x;
-    //piMsgEagleStatesTx.qy = indiRun.attSpNed.y;
-    //piMsgEagleStatesTx.qz = indiRun.attSpNed.z;
-
     piMsgEagleStatesTx.qw = attEstNed.w;
     piMsgEagleStatesTx.qx = attEstNed.x;
     piMsgEagleStatesTx.qy = attEstNed.y;
@@ -238,8 +232,8 @@ void processPiTelemetry(void)
 {
     // could do rate limiting with the stream stuffs above
     piSendEagleStates();
-    piSendIMU();
-    piSendData();
+    piSendEagleRcAttitude();
+    // Send The rc attitude
 }
 
 pi_parse_states_t p_telem;
@@ -248,17 +242,6 @@ pi_parse_states_t p_telem;
 static void processNewMessage(uint8_t msgId)
 {
     switch (msgId) {
-
-#if (PI_MSG_OFFBOARD_POSE_MODE & PI_RX)
-        case PI_MSG_OFFBOARD_POSE_ID: {
-            // Update lastOffboardZ from offboard pose message
-            extern pi_OFFBOARD_POSE_t *piMsgOffboardPoseRx;
-            if (piMsgOffboardPoseRx) {
-                lastOffboardZ = piMsgOffboardPoseRx->z;
-            }
-            break;
-        }
-#endif
 
 #if (PI_MSG_EAGLE_OFFBOARD_ATTITUDE_MODE & PI_RX)
         case PI_MSG_EAGLE_OFFBOARD_ATTITUDE_ID: {
