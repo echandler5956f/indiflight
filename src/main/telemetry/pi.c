@@ -220,10 +220,10 @@ void piSendEagleStates(void)
     fp_quaternion_t attEstNed;
     getAttitudeQuaternion(&attEstNed);
 
-    piMsgEagleStatesTx.qw = attEstNed.w;
-    piMsgEagleStatesTx.qx = attEstNed.x;
-    piMsgEagleStatesTx.qy = attEstNed.y;
-    piMsgEagleStatesTx.qz = attEstNed.z;
+    piMsgEagleStatesTx.qw = indiRun.attSpNed.w;
+    piMsgEagleStatesTx.qx = indiRun.attSpNed.x;
+    piMsgEagleStatesTx.qy = indiRun.attSpNed.y;
+    piMsgEagleStatesTx.qz = indiRun.attSpNed.z;
 
     piSendMsg(&piMsgEagleStatesTx, &serialWriter);
 #endif

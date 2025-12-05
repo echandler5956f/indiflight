@@ -238,6 +238,7 @@ void getSetpoints(timeUs_t current) {
         float Psi = getYawWithoutSingularity();
         //float Psi = 0.0f;
 
+extern fp_quaternion_t eagle_att_sp;
         // find tilt axis --> this can be done better! 
         // Now combined XY input gives bigger tilt angle before limiting,
         // which results in a sort of radial deadzone past the x*y=1 circle
@@ -265,7 +266,7 @@ void getSetpoints(timeUs_t current) {
 
         // this is probaby the most expensive operation... can be half the cost if
         // optimized for .x = 0, .y = 0, unless compiler does that for us?
-        indiRun.attSpNed = chain_quaternion(&yawNed, &attSpYaw);
+        indiRun.attSpNed = chain_quaternion(&yawNed, &eagle_att_sp);
 
         // convert throttle
         
@@ -482,15 +483,16 @@ void getMotorCommands(timeUs_t current) {
     // compute pseudocontrol
     indiRun.dv[0] = 0.f;
     indiRun.dv[1] = 0.f;
-    //indiRun.dv[2] = indiRun.spfSpBody.V.Z - doIndi * indiRun.spf_fs.V.Z;
-    //indiRun.dv[3] = indiRun.rateDotSpBody.V.X - doIndi * indiRun.rateDot_fs.V.X;
-    //indiRun.dv[4] = indiRun.rateDotSpBody.V.Y - doIndi * indiRun.rateDot_fs.V.Y;
-    //indiRun.dv[5] = indiRun.rateDotSpBody.V.Z - doIndi * indiRun.rateDot_fs.V.Z;
-  //
-    indiRun.dv[2] = indiRun.spfSpBody.V.Z;
-    indiRun.dv[3] = indiRun.rateDotSpBody.V.X;
-    indiRun.dv[4] = indiRun.rateDotSpBody.V.Y;
-    indiRun.dv[5] = indiRun.rateDotSpBody.V.Z;
+
+    indiRun.dv[2] = indiRun.spfSpBody.V.Z - doIndi * indiRun.spf_fs.V.Z;
+    indiRun.dv[3] = indiRun.rateDotSpBody.V.X - doIndi * indiRun.rateDot_fs.V.X;
+    indiRun.dv[4] = indiRun.rateDotSpBody.V.Y - doIndi * indiRun.rateDot_fs.V.Y;
+    indiRun.dv[5] = indiRun.rateDotSpBody.V.Z - doIndi * indiRun.rateDot_fs.V.Z;
+  
+    //indiRun.dv[2] = indiRun.spfSpBody.V.Z;
+    //indiRun.dv[3] = indiRun.rateDotSpBody.V.X;
+    //indiRun.dv[4] = indiRun.rateDotSpBody.V.Y;
+    //indiRun.dv[5] = indiRun.rateDotSpBody.V.Z;
 
     // add in G2 contributions G2 * omega_dot
     for (int j=0; j < 3; j++) {
