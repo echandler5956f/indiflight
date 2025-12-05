@@ -302,4 +302,3 @@ void handlePiTelemetry(void)
 }
 
 #endif
-
