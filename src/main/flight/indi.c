@@ -70,7 +70,6 @@
 #endif
 
 // Auxiliar variable to send the trottle to msg
-float throttle_msg = 0.0f;
 
 PG_REGISTER_ARRAY_WITH_RESET_FN(indiProfile_t, INDI_PROFILE_COUNT, indiProfiles, PG_INDI_PROFILE, 0);
 
@@ -178,9 +177,6 @@ void getSetpoints(timeUs_t current) {
 #endif
     if (FLIGHT_MODE(ANGLE_MODE)) {
         LED1_OFF;
-        
-        // Get values of the trottle just to have a bag
-        throttle_msg = rcCommand[THROTTLE];
 
         // get desired attitude setpoints from sticks
 
@@ -230,7 +226,6 @@ void getSetpoints(timeUs_t current) {
         
         LED1_ON;
         // Get values of the trottle just to have a bag
-        throttle_msg = rcCommand[THROTTLE];
 
         // get desired attitude setpoints from sticks
 
@@ -271,7 +266,7 @@ extern fp_quaternion_t eagle_att_sp;
         // convert throttle
         
         // I shoudl send values between 0 and 1 directly no negative, and this is an accelerations
-        indiRun.spfSpBody.V.Z = lastOffboardZ;
+        indiRun.spfSpBody.V.Z = eagle_throttle_d;
         indiRun.spfSpBody.V.Z *= (-indiRun.manualMaxUpwardsSpf);
 
         // get yaw rate
@@ -280,8 +275,6 @@ extern fp_quaternion_t eagle_att_sp;
     } else {
         // Get values of the trottle just to have a bag
         LED1_OFF;
-
-        throttle_msg = rcCommand[THROTTLE];
 
         indiRun.controlAttitude = false;
         // acro

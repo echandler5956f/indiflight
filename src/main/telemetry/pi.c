@@ -220,10 +220,15 @@ void piSendEagleStates(void)
     fp_quaternion_t attEstNed;
     getAttitudeQuaternion(&attEstNed);
 
-    piMsgEagleStatesTx.qw = indiRun.attSpNed.w;
-    piMsgEagleStatesTx.qx = indiRun.attSpNed.x;
-    piMsgEagleStatesTx.qy = indiRun.attSpNed.y;
-    piMsgEagleStatesTx.qz = indiRun.attSpNed.z;
+    //piMsgEagleStatesTx.qw = indiRun.attSpNed.w;
+    //piMsgEagleStatesTx.qx = indiRun.attSpNed.x;
+    //piMsgEagleStatesTx.qy = indiRun.attSpNed.y;
+    //piMsgEagleStatesTx.qz = indiRun.attSpNed.z;
+
+    piMsgEagleStatesTx.qw = attEstNed.w;
+    piMsgEagleStatesTx.qx = attEstNed.x;
+    piMsgEagleStatesTx.qy = attEstNed.y;
+    piMsgEagleStatesTx.qz = attEstNed.z;
 
     piSendMsg(&piMsgEagleStatesTx, &serialWriter);
 #endif
@@ -255,18 +260,18 @@ static void processNewMessage(uint8_t msgId)
         }
 #endif
 
-#if (PI_MSG_EAGLE_ATTITUDE_MODE & PI_RX)
-        case PI_MSG_EAGLE_ATTITUDE_ID: {
-            extern pi_EAGLE_ATTITUDE_t *piMsgEagleAttitudeRx;
-            if (piMsgEagleAttitudeRx) {
+#if (PI_MSG_EAGLE_OFFBOARD_ATTITUDE_MODE & PI_RX)
+        case PI_MSG_EAGLE_OFFBOARD_ATTITUDE_ID: {
+            extern pi_EAGLE_OFFBOARD_ATTITUDE_t *piMsgEagleOffboardAttitudeRx;
+            if (piMsgEagleOffboardAttitudeRx) {
 
-                eagle_active_offboard = piMsgEagleAttitudeRx->active_offboard;
-                eagle_throttle_d     = piMsgEagleAttitudeRx->throttle_d;
+                eagle_active_offboard = piMsgEagleOffboardAttitudeRx->active_offboard;
+                eagle_throttle_d     = piMsgEagleOffboardAttitudeRx->throttle_d;
 
-                eagle_att_sp.w = piMsgEagleAttitudeRx->qw_d;
-                eagle_att_sp.x = piMsgEagleAttitudeRx->qx_d;
-                eagle_att_sp.y = piMsgEagleAttitudeRx->qy_d;
-                eagle_att_sp.z = piMsgEagleAttitudeRx->qz_d;
+                eagle_att_sp.w = piMsgEagleOffboardAttitudeRx->qw_d;
+                eagle_att_sp.x = piMsgEagleOffboardAttitudeRx->qx_d;
+                eagle_att_sp.y = piMsgEagleOffboardAttitudeRx->qy_d;
+                eagle_att_sp.z = piMsgEagleOffboardAttitudeRx->qz_d;
             }
             break;
         }

@@ -34,8 +34,8 @@ extern float lastOffboardZ;
 
 // Desired attitude commands
 extern fp_quaternion_t eagle_att_sp;
-extern float last_throttle_d;
-extern uint32_t last_active_offboard;
+extern float eagle_throttle_d;
+extern uint8_t eagle_active_offboard;
 
 void initPiTelemetry(void);
 void handlePiTelemetry(void);

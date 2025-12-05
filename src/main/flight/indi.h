@@ -201,7 +201,6 @@ typedef struct indiRuntime_s {
 PG_DECLARE_ARRAY(indiProfile_t, INDI_PROFILE_COUNT, indiProfiles);
 
 extern indiRuntime_t indiRun;
-extern float throttle_msg;
 
 void indiController(timeUs_t current);
 void updateLinearization(actLin_t* lin, float k);
