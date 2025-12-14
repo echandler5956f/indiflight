@@ -158,3 +158,7 @@ bool isModeActivationConditionLinked(boxId_e modeId);
 void removeModeActivationCondition(boxId_e modeId);
 bool isModeActivationConditionConfigured(const modeActivationCondition_t *mac, const modeActivationCondition_t *emptyMac);
 void analyzeModeActivationConditions(void);
+
+// New funtions to try to arm it from Jetson
+void setPiArmOverride(bool enabled);
+bool getPiArmOverride(void);

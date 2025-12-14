@@ -1,24 +1,5 @@
 /*
  * Configure serial port to parse pi-messages and provide facilities to send
- *
- * Copyright 2023 Till Blaha (Delft University of Technology)
- *
- * This file is part of Indiflight.
- *
- * Indiflight is free software: you can redistribute it and/or modify it
- * under the terms of the GNU General Public License as published by the Free
- * Software Foundation, either version 3 of the License, or (at your option)
- * any later version.
- *
- * Indiflight is distributed in the hope that it will be useful, but WITHOUT
- * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
- * more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program.
- *
- * If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <stdbool.h>
@@ -75,6 +56,7 @@
 
 #include "fc/rc.h"
 #include "fc/rc_controls.h"
+#include "fc/rc_modes.h"
 
 #include "fc/core.h"
 #include "fc/runtime_config.h"
@@ -93,10 +75,10 @@ static const serialPortConfig_t *portConfig;
 static bool piTelemetryEnabled =  false;
 static portSharing_e piPortSharing;
 
-// NEW: store last z from OFFBOARD_POSE
+// NEW: store last z from OFFBOARD_POSE (if you still need it)
 float lastOffboardZ = 0.0f;
 
-// New variable for offboardmode
+// New variable for offboardmode (RX from Jetson)
 uint8_t eagle_active_offboard = 0;
 float eagle_throttle_d      = 0.0f;
 fp_quaternion_t eagle_att_sp = {
@@ -173,36 +155,33 @@ void checkPiTelemetryState(void)
     }
 }
 
-// Sending the desired attitude from RC or any source that is activate
+/* ===================== TX: EAGLE_RC_ATTITUDE ===================== */
+
 void piSendEagleRcAttitude(void)
 {
 #if (PI_MODE & PI_TX) && (PI_MSG_EAGLE_RC_ATTITUDE_MODE & PI_TX)
-    extern pi_EAGLE_RC_ATTITUDE_t piMsgEagleRcAttitudeTx;
-
-    // timestamp
-    piMsgEagleRcAttitudeTx.time_us = micros();
+    // global TX struct should be declared in pi-messages.[h,c]
+    // e.g. extern pi_EAGLE_RC_ATTITUDE_t piMsgEagleRcAttitudeTx;
+    // and we just use it here like piMsgImuTx in your example.
+    piMsgEagleRcAttitudeTx.time_us    = micros();
 
     // Read INDI setpoints directly from indiRun
-    // throttle: use spfSpBody.V.Z (same value INDI uses internally)
     piMsgEagleRcAttitudeTx.throttle_d = indiRun.spfSpBody.V.Z;
 
-    // attitude setpoint quaternion in NED
     piMsgEagleRcAttitudeTx.qw_d = indiRun.attSpNed.w;
     piMsgEagleRcAttitudeTx.qx_d = indiRun.attSpNed.x;
     piMsgEagleRcAttitudeTx.qy_d = indiRun.attSpNed.y;
     piMsgEagleRcAttitudeTx.qz_d = indiRun.attSpNed.z;
 
-    // send over pi-protocol
     piSendMsg(&piMsgEagleRcAttitudeTx, &serialWriter);
 #endif
 }
 
-// Sending Internal states quadrotors
+/* ===================== TX: EAGLE_STATES ===================== */
+
 void piSendEagleStates(void)
 {
 #if (PI_MODE & PI_TX) && (PI_MSG_EAGLE_STATES_MODE & PI_TX)
-    extern pi_EAGLE_STATES_t piMsgEagleStatesTx;
-
     piMsgEagleStatesTx.time_us = micros();
 
     // linear acceleration in body frame [m/s^2], same scaling as IMU msg
@@ -228,12 +207,13 @@ void piSendEagleStates(void)
 #endif
 }
 
+/* ===================== TELEMETRY MAIN LOOP ===================== */
+
 void processPiTelemetry(void)
 {
-    // could do rate limiting with the stream stuffs above
+    // same style as piSendIMU example
     piSendEagleStates();
     piSendEagleRcAttitude();
-    // Send The rc attitude
 }
 
 pi_parse_states_t p_telem;
@@ -244,24 +224,36 @@ static void processNewMessage(uint8_t msgId)
     switch (msgId) {
 
 #if (PI_MSG_EAGLE_OFFBOARD_ATTITUDE_MODE & PI_RX)
-        case PI_MSG_EAGLE_OFFBOARD_ATTITUDE_ID: {
-            extern pi_EAGLE_OFFBOARD_ATTITUDE_t *piMsgEagleOffboardAttitudeRx;
-            if (piMsgEagleOffboardAttitudeRx) {
+    case PI_MSG_EAGLE_OFFBOARD_ATTITUDE_ID: {
+        extern pi_EAGLE_OFFBOARD_ATTITUDE_t *piMsgEagleOffboardAttitudeRx;
+        if (piMsgEagleOffboardAttitudeRx) {
 
-                eagle_active_offboard = piMsgEagleOffboardAttitudeRx->active_offboard;
-                eagle_throttle_d     = piMsgEagleOffboardAttitudeRx->throttle_d;
+            eagle_active_offboard = piMsgEagleOffboardAttitudeRx->active_offboard;
+            eagle_throttle_d      = piMsgEagleOffboardAttitudeRx->throttle_d;
 
-                eagle_att_sp.w = piMsgEagleOffboardAttitudeRx->qw_d;
-                eagle_att_sp.x = piMsgEagleOffboardAttitudeRx->qx_d;
-                eagle_att_sp.y = piMsgEagleOffboardAttitudeRx->qy_d;
-                eagle_att_sp.z = piMsgEagleOffboardAttitudeRx->qz_d;
-            }
-            break;
+            eagle_att_sp.w = piMsgEagleOffboardAttitudeRx->qw_d;
+            eagle_att_sp.x = piMsgEagleOffboardAttitudeRx->qx_d;
+            eagle_att_sp.y = piMsgEagleOffboardAttitudeRx->qy_d;
+            eagle_att_sp.z = piMsgEagleOffboardAttitudeRx->qz_d;
+            
+            if (eagle_active_offboard) {
+              setPiArmOverride(true);
+              if (!ARMING_FLAG(ARMED)) {
+                tryArm();  // same entry point used by BOXARM and stick arming
+                }
+              } else {
+                setPiArmOverride(false);
+              if (ARMING_FLAG(ARMED)) {
+                disarm(DISARM_REASON_SERIAL_COMMAND);
+              }
+              }
         }
+        break;
+    }
 #endif
 
-        default:
-            break;
+    default:
+        break;
     }
 }
 
@@ -301,4 +293,4 @@ void handlePiTelemetry(void)
     processPiUplink();
 }
 
-#endif
+#endif // USE_TELEMETRY_PI

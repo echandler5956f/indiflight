@@ -46,6 +46,21 @@
 
 #define STICKY_MODE_BOOT_DELAY_US 5e6
 
+// ---------------------------------------------------------------------------------------------------
+static volatile bool piArmOverride = false;
+
+void setPiArmOverride(bool enabled)
+{
+    piArmOverride = enabled;
+}
+
+bool getPiArmOverride(void)
+{
+    return piArmOverride;
+}
+
+// -----------------------------------------------------------------------------------------------------
+
 boxBitmask_t rcModeActivationMask; // one bit per mode defined in boxId_e
 static boxBitmask_t stickyModesEverDisabled;
 
@@ -71,6 +86,9 @@ PG_RESET_TEMPLATE(modeActivationConfig_t, modeActivationConfig,
 
 bool IS_RC_MODE_ACTIVE(boxId_e boxId)
 {
+    if (boxId == BOXARM && piArmOverride) {
+        return true;
+    }
     return bitArrayGet(&rcModeActivationMask, boxId);
 }
 
