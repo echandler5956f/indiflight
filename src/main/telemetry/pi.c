@@ -240,12 +240,15 @@ static void processNewMessage(uint8_t msgId)
               setPiArmOverride(true);
               if (!ARMING_FLAG(ARMED)) {
                 tryArm();  // same entry point used by BOXARM and stick arming
+                LED1_ON;
                 }
+
               } else {
                 setPiArmOverride(false);
               if (ARMING_FLAG(ARMED)) {
                 disarm(DISARM_REASON_SERIAL_COMMAND);
               }
+                LED1_OFF;
               }
         }
         break;
