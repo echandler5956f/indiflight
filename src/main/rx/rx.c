@@ -160,6 +160,24 @@ void pgResetFn_rxFailsafeChannelConfigs(rxFailsafeChannelConfig_t *rxFailsafeCha
     }
 }
 
+void rxPiSetSignalReceived(bool received)
+{
+    rxSignalReceived = received;
+}
+
+void rxPiSetChannelUs(uint8_t channel, uint16_t us)
+{
+    if (channel >= MAX_SUPPORTED_RC_CHANNEL_COUNT) {
+        return;
+    }
+
+    // clamp to normal PWM range
+    if (us < 885) us = 885;
+    if (us > 2115) us = 2115;
+
+    rcData[channel] = us;
+}
+
 void resetAllRxChannelRangeConfigurations(rxChannelRangeConfig_t *rxChannelRangeConfig)
 {
     // set default calibration to full range and 1:1 mapping

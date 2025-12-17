@@ -227,3 +227,6 @@ void resumeRxSignal(void);
 timeDelta_t rxGetFrameDelta(timeDelta_t *frameAgeUs);
 
 timeUs_t rxFrameTimeUs(void);
+
+void rxPiSetSignalReceived(bool received);
+void rxPiSetChannelUs(uint8_t channel, uint16_t us);

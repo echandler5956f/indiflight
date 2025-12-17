@@ -88,6 +88,9 @@ fp_quaternion_t eagle_att_sp = {
     .z = 0.0f,
 };
 
+// static variables arm from code 
+static uint8_t last_active_offboard = 0;
+
 // wrapper for serialWrite
 static void serialWriter(uint8_t byte) { serialWrite(piPort, byte); }
 
@@ -235,21 +238,17 @@ static void processNewMessage(uint8_t msgId)
             eagle_att_sp.x = piMsgEagleOffboardAttitudeRx->qx_d;
             eagle_att_sp.y = piMsgEagleOffboardAttitudeRx->qy_d;
             eagle_att_sp.z = piMsgEagleOffboardAttitudeRx->qz_d;
-            
-            if (eagle_active_offboard) {
-              setPiArmOverride(true);
-              if (!ARMING_FLAG(ARMED)) {
-                tryArm();  // same entry point used by BOXARM and stick arming
-                LED1_ON;
-                }
 
-              } else {
-                setPiArmOverride(false);
-              if (ARMING_FLAG(ARMED)) {
-                disarm(DISARM_REASON_SERIAL_COMMAND);
-              }
+            if (eagle_active_offboard && !last_active_offboard) {
+                LED1_ON;
+            }
+            
+            if (!eagle_active_offboard && last_active_offboard) {
+                // falling edge: drop virtual RX and disarm once
                 LED1_OFF;
-              }
+            }
+            last_active_offboard = eagle_active_offboard;
+
         }
         break;
     }
