@@ -175,7 +175,7 @@ void getSetpoints(timeUs_t current) {
         indiRun.rateSpBodyCommanded = rateSpBodyFromPos;
     } else
 #endif
-    if (FLIGHT_MODE(ANGLE_MODE)) {
+    if (FLIGHT_MODE(ANGLE_MODE) || FLIGHT_MODE(HORIZON_MODE)) {
         //LED1_OFF;
 
         // get desired attitude setpoints from sticks
@@ -222,70 +222,62 @@ void getSetpoints(timeUs_t current) {
         // get yaw rate
         indiRun.rateSpBodyCommanded = coordinatedYaw(DEGREES_TO_RADIANS(getSetpointRate(YAW)));
     }
-    if (FLIGHT_MODE(HORIZON_MODE)) {
-        
-        //LED1_ON;
-        // Get values of the trottle just to have a bag
+    //if (FLIGHT_MODE(HORIZON_MODE)) {
+    //    
+    //    //LED1_ON;
 
-        // get desired attitude setpoints from sticks
+    //    // get proper yaw
+    //    float Psi = getYawWithoutSingularity();
+    //    //float Psi = 0.0f;
 
-        // get proper yaw
-        //float Psi = getYawWithoutSingularity();
+    //    extern fp_quaternion_t eagle_att_sp;
+
+    //    fp_quaternion_t yawNed = {
+    //       .w = cos_approx(Psi/2.f),
+    //        .x = 0.f,
+    //        .y = 0.f,
+    //        .z = sin_approx(Psi/2.f),
+    //    };
+
+    //    indiRun.attSpNed = chain_quaternion(&yawNed, &eagle_att_sp);
+    //    
+    //    // I shoudl send values between 0 and 1 directly no negative, and this is an accelerations
+    //    indiRun.spfSpBody.V.Z = eagle_throttle_d;
+    //    indiRun.spfSpBody.V.Z *= (-indiRun.manualMaxUpwardsSpf);
+
+    //} 
+        else {
+
+        float Psi = getYawWithoutSingularity();
         //float Psi = 0.0f;
 
-extern fp_quaternion_t eagle_att_sp;
-        // find tilt axis --> this can be done better! 
-        // Now combined XY input gives bigger tilt angle before limiting,
-        // which results in a sort of radial deadzone past the x*y=1 circle
-        //float roll = 0.0f;
-        //float pitch = 0.0f;
-        //float maxTilt = indiRun.manualMaxTilt;
+        extern fp_quaternion_t eagle_att_sp;
 
-        //fp_vector_t axis = {
-        //    .V.X = maxTilt*roll,
-        //    .V.Y = maxTilt*pitch,
-        //    .V.Z = 0.f,
-        //};
-        //VEC3_CONSTRAIN_XY_LENGTH(axis, maxTilt);
-        //float angle = VEC3_XY_LENGTH(axis);
-        //VEC3_NORMALIZE(axis);
-        //fp_quaternion_t attSpYaw;
-        //quaternion_of_axis_angle(&attSpYaw, &axis, angle);
+        fp_quaternion_t yawNed = {
+           .w = cos_approx(Psi/2.f),
+            .x = 0.f,
+            .y = 0.f,
+            .z = sin_approx(Psi/2.f),
+        };
 
-        //fp_quaternion_t yawNed = {
-        //    .w = cos_approx(Psi/2.f),
-        //    .x = 0.f,
-        //    .y = 0.f,
-        //    .z = sin_approx(Psi/2.f),
-        //};
-
-        // this is probaby the most expensive operation... can be half the cost if
-        // optimized for .x = 0, .y = 0, unless compiler does that for us?
-        //indiRun.attSpNed = chain_quaternion(&yawNed, &eagle_att_sp);
-        indiRun.attSpNed = eagle_att_sp;
-
-        // convert throttle
+        indiRun.attSpNed = chain_quaternion(&yawNed, &eagle_att_sp);
         
         // I shoudl send values between 0 and 1 directly no negative, and this is an accelerations
         indiRun.spfSpBody.V.Z = eagle_throttle_d;
         indiRun.spfSpBody.V.Z *= (-indiRun.manualMaxUpwardsSpf);
 
-        // get yaw rate
-        //indiRun.rateSpBodyCommanded = coordinatedYaw(DEGREES_TO_RADIANS(getSetpointRate(YAW)));
-
-    } else {
         // Get values of the trottle just to have a bag
         //LED1_OFF;
 
-        indiRun.controlAttitude = false;
-        // acro
-        indiRun.rateSpBodyCommanded.V.X = DEGREES_TO_RADIANS(getSetpointRate(ROLL));
-        indiRun.rateSpBodyCommanded.V.Y = DEGREES_TO_RADIANS(getSetpointRate(PITCH));
-        indiRun.rateSpBodyCommanded.V.Z = DEGREES_TO_RADIANS(getSetpointRate(YAW));
+        //indiRun.controlAttitude = false;
+        //// acro
+        //indiRun.rateSpBodyCommanded.V.X = DEGREES_TO_RADIANS(getSetpointRate(ROLL));
+        //indiRun.rateSpBodyCommanded.V.Y = DEGREES_TO_RADIANS(getSetpointRate(PITCH));
+        //indiRun.rateSpBodyCommanded.V.Z = DEGREES_TO_RADIANS(getSetpointRate(YAW));
 
-        // convert throttle
-        indiRun.spfSpBody.V.Z = (rcCommand[THROTTLE] - RC_OFFSET_THROTTLE);
-        indiRun.spfSpBody.V.Z *= RC_SCALE_THROTTLE * (-indiRun.manualMaxUpwardsSpf);
+        //// convert throttle
+        //indiRun.spfSpBody.V.Z = (rcCommand[THROTTLE] - RC_OFFSET_THROTTLE);
+        //indiRun.spfSpBody.V.Z *= RC_SCALE_THROTTLE * (-indiRun.manualMaxUpwardsSpf);
     }
 }
 

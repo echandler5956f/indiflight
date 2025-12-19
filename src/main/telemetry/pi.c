@@ -246,7 +246,7 @@ static void processNewMessage(uint8_t msgId)
             if (!eagle_active_offboard && last_active_offboard) {
                 // falling edge: drop virtual RX and disarm once
                 LED1_OFF;
-            }
+                }
             last_active_offboard = eagle_active_offboard;
 
         }
