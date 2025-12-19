@@ -263,8 +263,9 @@ void getSetpoints(timeUs_t current) {
         indiRun.attSpNed = chain_quaternion(&yawNed, &eagle_att_sp);
         
         // I shoudl send values between 0 and 1 directly no negative, and this is an accelerations
-        indiRun.spfSpBody.V.Z = eagle_throttle_d;
-        indiRun.spfSpBody.V.Z *= (-indiRun.manualMaxUpwardsSpf);
+        float desired_thrust = eagle_throttle_d;
+        indiRun.spfSpBody.V.Z = -desired_thrust;
+        //indiRun.spfSpBody.V.Z *= (-indiRun.manualMaxUpwardsSpf);
 
         // Get values of the trottle just to have a bag
         //LED1_OFF;
