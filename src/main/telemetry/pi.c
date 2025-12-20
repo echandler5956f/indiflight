@@ -81,6 +81,9 @@ float lastOffboardZ = 0.0f;
 // New variable for offboardmode (RX from Jetson)
 uint8_t eagle_active_offboard = 0;
 float eagle_throttle_d      = 0.0f;
+float eagle_wx_d      = 0.0f;
+float eagle_wy_d      = 0.0f;
+float eagle_wz_d      = 0.0f;
 fp_quaternion_t eagle_att_sp = {
     .w = 1.0f,
     .x = 0.0f,
@@ -171,10 +174,16 @@ void piSendEagleRcAttitude(void)
     // Read INDI setpoints directly from indiRun
     piMsgEagleRcAttitudeTx.throttle_d = indiRun.spfSpBody.V.Z;
 
+    // Attitude setpoints
     piMsgEagleRcAttitudeTx.qw_d = indiRun.attSpNed.w;
     piMsgEagleRcAttitudeTx.qx_d = indiRun.attSpNed.x;
     piMsgEagleRcAttitudeTx.qy_d = indiRun.attSpNed.y;
     piMsgEagleRcAttitudeTx.qz_d = indiRun.attSpNed.z;
+
+     // Angular velocities setpoints
+    piMsgEagleRcAttitudeTx.wx_d = indiRun.rateSpBodyCommanded.V.X;
+    piMsgEagleRcAttitudeTx.wy_d = indiRun.rateSpBodyCommanded.V.Y;
+    piMsgEagleRcAttitudeTx.wz_d = indiRun.rateSpBodyCommanded.V.Z;
 
     piSendMsg(&piMsgEagleRcAttitudeTx, &serialWriter);
 #endif
@@ -232,8 +241,16 @@ static void processNewMessage(uint8_t msgId)
         if (piMsgEagleOffboardAttitudeRx) {
 
             eagle_active_offboard = piMsgEagleOffboardAttitudeRx->active_offboard;
+
+            // Set Desired Force Z
             eagle_throttle_d      = piMsgEagleOffboardAttitudeRx->throttle_d;
 
+            // Set Desired Angular velocity
+            eagle_wx_d      = piMsgEagleOffboardAttitudeRx->wx_d;
+            eagle_wy_d      = piMsgEagleOffboardAttitudeRx->wy_d;
+            eagle_wz_d      = piMsgEagleOffboardAttitudeRx->wz_d;
+
+            // Set Desiired Attitude
             eagle_att_sp.w = piMsgEagleOffboardAttitudeRx->qw_d;
             eagle_att_sp.x = piMsgEagleOffboardAttitudeRx->qx_d;
             eagle_att_sp.y = piMsgEagleOffboardAttitudeRx->qy_d;

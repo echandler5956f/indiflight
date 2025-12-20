@@ -248,35 +248,37 @@ void getSetpoints(timeUs_t current) {
     //} 
         else {
 
-        float Psi = getYawWithoutSingularity();
-        //float Psi = 0.0f;
+        //float Psi = getYawWithoutSingularity();
+        ////float Psi = 0.0f;
 
-        extern fp_quaternion_t eagle_att_sp;
+        //extern fp_quaternion_t eagle_att_sp;
 
-        fp_quaternion_t yawNed = {
-           .w = cos_approx(Psi/2.f),
-            .x = 0.f,
-            .y = 0.f,
-            .z = sin_approx(Psi/2.f),
-        };
+        //fp_quaternion_t yawNed = {
+        //   .w = cos_approx(Psi/2.f),
+        //    .x = 0.f,
+        //    .y = 0.f,
+        //    .z = sin_approx(Psi/2.f),
+        //};
 
-        indiRun.attSpNed = chain_quaternion(&yawNed, &eagle_att_sp);
+        //indiRun.attSpNed = chain_quaternion(&yawNed, &eagle_att_sp);
         
         // I shoudl send values between 0 and 1 directly no negative, and this is an accelerations
-        float desired_thrust = eagle_throttle_d;
-        indiRun.spfSpBody.V.Z = -desired_thrust;
+        //float desired_thrust = eagle_throttle_d;
+        //indiRun.spfSpBody.V.Z = -desired_thrust;
         //indiRun.spfSpBody.V.Z *= (-indiRun.manualMaxUpwardsSpf);
 
         // Get values of the trottle just to have a bag
         //LED1_OFF;
 
-        //indiRun.controlAttitude = false;
+        indiRun.controlAttitude = false;
         //// acro
-        //indiRun.rateSpBodyCommanded.V.X = DEGREES_TO_RADIANS(getSetpointRate(ROLL));
-        //indiRun.rateSpBodyCommanded.V.Y = DEGREES_TO_RADIANS(getSetpointRate(PITCH));
-        //indiRun.rateSpBodyCommanded.V.Z = DEGREES_TO_RADIANS(getSetpointRate(YAW));
+        indiRun.rateSpBodyCommanded.V.X = eagle_wx_d;
+        indiRun.rateSpBodyCommanded.V.Y = eagle_wy_d; 
+        indiRun.rateSpBodyCommanded.V.Z = eagle_wz_d;
 
         //// convert throttle
+        float desired_thrust = eagle_throttle_d;
+        indiRun.spfSpBody.V.Z = -desired_thrust;
         //indiRun.spfSpBody.V.Z = (rcCommand[THROTTLE] - RC_OFFSET_THROTTLE);
         //indiRun.spfSpBody.V.Z *= RC_SCALE_THROTTLE * (-indiRun.manualMaxUpwardsSpf);
     }
