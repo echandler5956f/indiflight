@@ -59,7 +59,7 @@ void resetIndiProfile(indiProfile_t *indiProfile) {
     indiProfile->attMaxTiltRate = 800; // deg/s
     indiProfile->attMaxYawRate = 800; // deg/s
     indiProfile->manualUseCoordinatedYaw = true;
-    indiProfile->manualMaxUpwardsSpf = 40;
+    indiProfile->manualMaxUpwardsSpf = 60;
     indiProfile->manualMaxTilt = 45; // degrees
     // ---- general INDI config
     indiProfile->useIncrement = true;
@@ -91,7 +91,7 @@ void resetIndiProfile(indiProfile_t *indiProfile) {
     indiProfile->wlsWv[2] = 50; // fz
     indiProfile->wlsWv[3] = 50; // roll
     indiProfile->wlsWv[4] = 50; // pitch
-    indiProfile->wlsWv[5] = 15; // yaw
+    indiProfile->wlsWv[5] = 20; // yaw
 
     // ---- Filtering config
     indiProfile->imuSyncLp2Hz = 15;
