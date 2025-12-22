@@ -256,14 +256,14 @@ static void processNewMessage(uint8_t msgId)
             eagle_att_sp.y = piMsgEagleOffboardAttitudeRx->qy_d;
             eagle_att_sp.z = piMsgEagleOffboardAttitudeRx->qz_d;
 
-            if (eagle_active_offboard && !last_active_offboard) {
-                LED1_ON;
-            }
-            
-            if (!eagle_active_offboard && last_active_offboard) {
-                // falling edge: drop virtual RX and disarm once
-                LED1_OFF;
-                }
+            //if (eagle_active_offboard && !last_active_offboard) {
+            //    LED1_ON;
+            //}
+            //
+            //if (!eagle_active_offboard && last_active_offboard) {
+            //    // falling edge: drop virtual RX and disarm once
+            //    LED1_OFF;
+            //    }
             last_active_offboard = eagle_active_offboard;
 
         }
