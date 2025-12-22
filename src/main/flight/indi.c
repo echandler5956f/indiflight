@@ -221,6 +221,7 @@ void getSetpoints(timeUs_t current) {
 
         // get yaw rate
         indiRun.rateSpBodyCommanded = coordinatedYaw(DEGREES_TO_RADIANS(getSetpointRate(YAW)));
+        LED1_OFF;
     }
     //if (FLIGHT_MODE(HORIZON_MODE)) {
     //    
@@ -278,9 +279,10 @@ void getSetpoints(timeUs_t current) {
 
         //// convert throttle
         float desired_thrust = eagle_throttle_d;
-        indiRun.spfSpBody.V.Z = -desired_thrust;
+        indiRun.spfSpBody.V.Z = -(1.2f)* desired_thrust;
         //indiRun.spfSpBody.V.Z = (rcCommand[THROTTLE] - RC_OFFSET_THROTTLE);
         //indiRun.spfSpBody.V.Z *= RC_SCALE_THROTTLE * (-indiRun.manualMaxUpwardsSpf);
+        LED1_ON;
     }
 }
 

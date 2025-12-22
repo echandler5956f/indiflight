@@ -53,9 +53,9 @@ void resetIndiProfile(indiProfile_t *indiProfile) {
     indiProfile->attGains[0] = 2000; // roll
     indiProfile->attGains[1] = 2000; // pitch
     indiProfile->attGains[2] = 1000; // yaw
-    indiProfile->rateGains[0] = 200; // roll
-    indiProfile->rateGains[1] = 200; // pitch
-    indiProfile->rateGains[2] = 200; // yaw
+    indiProfile->rateGains[0] = 250; // roll
+    indiProfile->rateGains[1] = 250; // pitch
+    indiProfile->rateGains[2] = 250; // yaw
     indiProfile->attMaxTiltRate = 800; // deg/s
     indiProfile->attMaxYawRate = 400; // deg/s
     indiProfile->manualUseCoordinatedYaw = true;
