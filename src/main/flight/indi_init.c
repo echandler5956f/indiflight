@@ -60,7 +60,7 @@ void resetIndiProfile(indiProfile_t *indiProfile) {
     indiProfile->attMaxYawRate = 800; // deg/s
     indiProfile->manualUseCoordinatedYaw = true;
     indiProfile->manualMaxUpwardsSpf = 60;
-    indiProfile->manualMaxTilt = 45; // degrees
+    indiProfile->manualMaxTilt = 85; // degrees
     // ---- general INDI config
     indiProfile->useIncrement = true;
     indiProfile->useRpmDotFeedback = true;

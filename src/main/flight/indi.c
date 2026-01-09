@@ -279,7 +279,7 @@ void getSetpoints(timeUs_t current) {
 
         //// convert throttle
         float desired_thrust = eagle_throttle_d;
-        indiRun.spfSpBody.V.Z = -(1.5f)* desired_thrust;
+        indiRun.spfSpBody.V.Z = -(1.0f)* desired_thrust;
         //indiRun.spfSpBody.V.Z = (rcCommand[THROTTLE] - RC_OFFSET_THROTTLE);
         //indiRun.spfSpBody.V.Z *= RC_SCALE_THROTTLE * (-indiRun.manualMaxUpwardsSpf);
         LED1_ON;
