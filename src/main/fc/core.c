@@ -1300,8 +1300,9 @@ bool isTouchingGround(void) {
 #endif
     } else {
         // human pilot, get RC throttle
-        float throttleLowThresh = (float) (rxConfig()->mincheck + 50);
-        throttleLow = rcCommand[THROTTLE] < throttleLowThresh;
+        throttleLow = indiRun.spfSpBody.V.Z > -1.0f; // N/kg (ie. m/s^2)
+        //float throttleLowThresh = (float) (rxConfig()->mincheck + 50);
+        //throttleLow = rcCommand[THROTTLE] < throttleLowThresh;
     }
 
     return (accHigh && throttleLow && gyroLow);
