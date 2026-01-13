@@ -200,11 +200,21 @@ void piSendEagleStates(void)
     piMsgEagleStatesTx.ax = GRAVITYf * ((float)acc.accADC[0]) / ((float)acc.dev.acc_1G);
     piMsgEagleStatesTx.ay = GRAVITYf * ((float)acc.accADC[1]) / ((float)acc.dev.acc_1G);
     piMsgEagleStatesTx.az = GRAVITYf * ((float)acc.accADC[2]) / ((float)acc.dev.acc_1G);
+  
+    // Linear acceleration in body frame filtered
+    piMsgEagleStatesTx.ax_filtered = indiRun.spf_fs.V.X;
+    piMsgEagleStatesTx.ay_filtered = indiRun.spf_fs.V.Y;
+    piMsgEagleStatesTx.az_filtered = indiRun.spf_fs.V.Z;
 
     // angular velocity in body frame [rad/s]
     piMsgEagleStatesTx.wx = DEGREES_TO_RADIANS(gyro.gyroADCf[0]);
     piMsgEagleStatesTx.wy = DEGREES_TO_RADIANS(gyro.gyroADCf[1]);
     piMsgEagleStatesTx.wz = DEGREES_TO_RADIANS(gyro.gyroADCf[2]);
+
+    // angular acceleration in body frame [rad/s^2]
+    piMsgEagleStatesTx.wx_dot_filtered = indiRun.rateDot_fs.V.X;
+    piMsgEagleStatesTx.wy_dot_filtered = indiRun.rateDot_fs.V.Y;
+    piMsgEagleStatesTx.wz_dot_filtered = indiRun.rateDot_fs.V.Z;
 
     // attitude quaternion (NED frame, same as used in INDI)
     fp_quaternion_t attEstNed;
@@ -214,6 +224,12 @@ void piSendEagleStates(void)
     piMsgEagleStatesTx.qx = attEstNed.x;
     piMsgEagleStatesTx.qy = attEstNed.y;
     piMsgEagleStatesTx.qz = attEstNed.z;
+    
+    // Motor RPM
+    piMsgEagleStatesTx.motor_0 = indiRun.omega_fs[0];
+    piMsgEagleStatesTx.motor_1 = indiRun.omega_fs[1];
+    piMsgEagleStatesTx.motor_2 = indiRun.omega_fs[2];
+    piMsgEagleStatesTx.motor_3 = indiRun.omega_fs[3];
 
     piSendMsg(&piMsgEagleStatesTx, &serialWriter);
 #endif
