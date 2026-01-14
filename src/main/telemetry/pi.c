@@ -231,6 +231,9 @@ void piSendEagleStates(void)
     piMsgEagleStatesTx.motor_2 = indiRun.omega_fs[2];
     piMsgEagleStatesTx.motor_3 = indiRun.omega_fs[3];
 
+    // Aux variable sanity some issues related to the last value of the message
+    piMsgEagleStatesTx.aux = 0.0f;
+
     piSendMsg(&piMsgEagleStatesTx, &serialWriter);
 #endif
 }
