@@ -80,10 +80,15 @@ float lastOffboardZ = 0.0f;
 
 // New variable for offboardmode (RX from Jetson)
 uint8_t eagle_active_offboard = 0;
+uint8_t eagle_active_attitude = 0;
+uint8_t eagle_active_acro = 0;
+
 float eagle_throttle_d      = 0.0f;
+
 float eagle_wx_d      = 0.0f;
 float eagle_wy_d      = 0.0f;
 float eagle_wz_d      = 0.0f;
+
 fp_quaternion_t eagle_att_sp = {
     .w = 1.0f,
     .x = 0.0f,
@@ -161,31 +166,31 @@ void checkPiTelemetryState(void)
     }
 }
 
-/* ===================== TX: EAGLE_RC_ATTITUDE ===================== */
+/* ===================== TX: EAGLE_ONBOARD_CONTROL ===================== */
 
-void piSendEagleRcAttitude(void)
+void piSendEagleOnboardControl(void)
 {
-#if (PI_MODE & PI_TX) && (PI_MSG_EAGLE_RC_ATTITUDE_MODE & PI_TX)
+#if (PI_MODE & PI_TX) && (PI_MSG_EAGLE_ONBOARD_CONTROL_MODE & PI_TX)
     // global TX struct should be declared in pi-messages.[h,c]
     // e.g. extern pi_EAGLE_RC_ATTITUDE_t piMsgEagleRcAttitudeTx;
     // and we just use it here like piMsgImuTx in your example.
-    piMsgEagleRcAttitudeTx.time_us    = micros();
+    piMsgEagleOnboardControlTx.time_us    = micros();
 
     // Read INDI setpoints directly from indiRun
-    piMsgEagleRcAttitudeTx.throttle_d = indiRun.spfSpBody.V.Z;
+    piMsgEagleOnboardControlTx.throttle_d = indiRun.spfSpBody.V.Z;
 
     // Attitude setpoints
-    piMsgEagleRcAttitudeTx.qw_d = indiRun.attSpNed.w;
-    piMsgEagleRcAttitudeTx.qx_d = indiRun.attSpNed.x;
-    piMsgEagleRcAttitudeTx.qy_d = indiRun.attSpNed.y;
-    piMsgEagleRcAttitudeTx.qz_d = indiRun.attSpNed.z;
+    piMsgEagleOnboardControlTx.qw_d = indiRun.attSpNed.w;
+    piMsgEagleOnboardControlTx.qx_d = indiRun.attSpNed.x;
+    piMsgEagleOnboardControlTx.qy_d = indiRun.attSpNed.y;
+    piMsgEagleOnboardControlTx.qz_d = indiRun.attSpNed.z;
 
      // Angular velocities setpoints
-    piMsgEagleRcAttitudeTx.wx_d = indiRun.rateSpBodyCommanded.V.X;
-    piMsgEagleRcAttitudeTx.wy_d = indiRun.rateSpBodyCommanded.V.Y;
-    piMsgEagleRcAttitudeTx.wz_d = indiRun.rateSpBodyCommanded.V.Z;
+    piMsgEagleOnboardControlTx.wx_d = indiRun.rateSpBodyCommanded.V.X;
+    piMsgEagleOnboardControlTx.wy_d = indiRun.rateSpBodyCommanded.V.Y;
+    piMsgEagleOnboardControlTx.wz_d = indiRun.rateSpBodyCommanded.V.Z;
 
-    piSendMsg(&piMsgEagleRcAttitudeTx, &serialWriter);
+    piSendMsg(&piMsgEagleOnboardControlTx, &serialWriter);
 #endif
 }
 
@@ -244,7 +249,7 @@ void processPiTelemetry(void)
 {
     // same style as piSendIMU example
     piSendEagleStates();
-    piSendEagleRcAttitude();
+    piSendEagleOnboardControl();
 }
 
 pi_parse_states_t p_telem;
@@ -253,36 +258,29 @@ pi_parse_states_t p_telem;
 static void processNewMessage(uint8_t msgId)
 {
     switch (msgId) {
+// ===================== EAGLE OFFBOARD SIGNALS ==========
+#if (PI_MSG_EAGLE_OFFBOARD_MODE & PI_RX)
+    case PI_MSG_EAGLE_OFFBOARD_ID: {
+        extern pi_EAGLE_OFFBOARD_t *piMsgEagleOffboardRx;
+        if (piMsgEagleOffboardRx) {
 
-#if (PI_MSG_EAGLE_OFFBOARD_ATTITUDE_MODE & PI_RX)
-    case PI_MSG_EAGLE_OFFBOARD_ATTITUDE_ID: {
-        extern pi_EAGLE_OFFBOARD_ATTITUDE_t *piMsgEagleOffboardAttitudeRx;
-        if (piMsgEagleOffboardAttitudeRx) {
-
-            eagle_active_offboard = piMsgEagleOffboardAttitudeRx->active_offboard;
+            eagle_active_offboard = piMsgEagleOffboardRx->active_offboard;
+            eagle_active_attitude = piMsgEagleOffboardRx->active_attitude;
+            eagle_active_acro = piMsgEagleOffboardRx->active_acro;
 
             // Set Desired Force Z
-            eagle_throttle_d      = piMsgEagleOffboardAttitudeRx->throttle_d;
+            eagle_throttle_d      = piMsgEagleOffboardRx->throttle_d;
 
             // Set Desired Angular velocity
-            eagle_wx_d      = piMsgEagleOffboardAttitudeRx->wx_d;
-            eagle_wy_d      = piMsgEagleOffboardAttitudeRx->wy_d;
-            eagle_wz_d      = piMsgEagleOffboardAttitudeRx->wz_d;
+            eagle_wx_d      = piMsgEagleOffboardRx->wx_d;
+            eagle_wy_d      = piMsgEagleOffboardRx->wy_d;
+            eagle_wz_d      = piMsgEagleOffboardRx->wz_d;
 
             // Set Desiired Attitude
-            eagle_att_sp.w = piMsgEagleOffboardAttitudeRx->qw_d;
-            eagle_att_sp.x = piMsgEagleOffboardAttitudeRx->qx_d;
-            eagle_att_sp.y = piMsgEagleOffboardAttitudeRx->qy_d;
-            eagle_att_sp.z = piMsgEagleOffboardAttitudeRx->qz_d;
-
-            //if (eagle_active_offboard && !last_active_offboard) {
-            //    LED1_ON;
-            //}
-            //
-            //if (!eagle_active_offboard && last_active_offboard) {
-            //    // falling edge: drop virtual RX and disarm once
-            //    LED1_OFF;
-            //    }
+            eagle_att_sp.w = piMsgEagleOffboardRx->qw_d;
+            eagle_att_sp.x = piMsgEagleOffboardRx->qx_d;
+            eagle_att_sp.y = piMsgEagleOffboardRx->qy_d;
+            eagle_att_sp.z = piMsgEagleOffboardRx->qz_d;
             last_active_offboard = eagle_active_offboard;
 
         }

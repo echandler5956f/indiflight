@@ -38,7 +38,10 @@ extern float eagle_throttle_d;
 extern float eagle_wx_d;
 extern float eagle_wy_d;
 extern float eagle_wz_d;
+
 extern uint8_t eagle_active_offboard;
+extern uint8_t eagle_active_attitude;
+extern uint8_t eagle_active_acro;
 
 void initPiTelemetry(void);
 void handlePiTelemetry(void);
