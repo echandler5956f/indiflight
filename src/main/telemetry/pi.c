@@ -95,8 +95,6 @@ fp_quaternion_t eagle_att_sp = {
     .z = 0.0f,
 };
 
-// static variables arm from code 
-static uint8_t last_active_offboard = 0;
 
 // wrapper for serialWrite
 static void serialWriter(uint8_t byte) { serialWrite(piPort, byte); }
@@ -176,6 +174,8 @@ void piSendEagleOnboardControl(void)
     piMsgEagleOnboardControlTx.time_us    = micros();
 
     piMsgEagleOnboardControlTx.active_offboard    = offboard;
+    piMsgEagleOnboardControlTx.active_attitude    = eagle_active_attitude;
+    piMsgEagleOnboardControlTx.active_acro    = eagle_active_acro;
 
     // Read INDI setpoints directly from indiRun
     piMsgEagleOnboardControlTx.throttle_d = indiRun.spfSpBody.V.Z;
@@ -264,8 +264,6 @@ static void processNewMessage(uint8_t msgId)
     case PI_MSG_EAGLE_OFFBOARD_ID: {
         extern pi_EAGLE_OFFBOARD_t *piMsgEagleOffboardRx;
         if (piMsgEagleOffboardRx) {
-
-            eagle_active_offboard = piMsgEagleOffboardRx->active_offboard;
             eagle_active_attitude = piMsgEagleOffboardRx->active_attitude;
             eagle_active_acro = piMsgEagleOffboardRx->active_acro;
 
@@ -282,7 +280,6 @@ static void processNewMessage(uint8_t msgId)
             eagle_att_sp.x = piMsgEagleOffboardRx->qx_d;
             eagle_att_sp.y = piMsgEagleOffboardRx->qy_d;
             eagle_att_sp.z = piMsgEagleOffboardRx->qz_d;
-            last_active_offboard = eagle_active_offboard;
 
         }
         break;
