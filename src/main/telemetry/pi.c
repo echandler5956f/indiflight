@@ -84,11 +84,10 @@ uint8_t eagle_active_attitude = 0;
 uint8_t eagle_active_acro = 0;
 
 float eagle_throttle_d      = 0.0f;
-
+uint8_t offboard = 0;
 float eagle_wx_d      = 0.0f;
 float eagle_wy_d      = 0.0f;
 float eagle_wz_d      = 0.0f;
-
 fp_quaternion_t eagle_att_sp = {
     .w = 1.0f,
     .x = 0.0f,
@@ -175,6 +174,8 @@ void piSendEagleOnboardControl(void)
     // e.g. extern pi_EAGLE_RC_ATTITUDE_t piMsgEagleRcAttitudeTx;
     // and we just use it here like piMsgImuTx in your example.
     piMsgEagleOnboardControlTx.time_us    = micros();
+
+    piMsgEagleOnboardControlTx.active_offboard    = offboard;
 
     // Read INDI setpoints directly from indiRun
     piMsgEagleOnboardControlTx.throttle_d = indiRun.spfSpBody.V.Z;

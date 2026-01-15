@@ -208,68 +208,17 @@ void getSetpoints(timeUs_t current) {
             .z = sin_approx(Psi/2.f),
         };
 
-        // this is probaby the most expensive operation... can be half the cost if
-        // optimized for .x = 0, .y = 0, unless compiler does that for us?
         indiRun.attSpNed = chain_quaternion(&yawNed, &attSpYaw);
 
-        // convert throttle
-        //indiRun.spfSpBody.V.Z = lastOffboardZ;
-        //indiRun.spfSpBody.V.Z *= RC_SCALE_THROTTLE * (-indiRun.manualMaxUpwardsSpf);
-        
         indiRun.spfSpBody.V.Z = (rcCommand[THROTTLE] - RC_OFFSET_THROTTLE);
         indiRun.spfSpBody.V.Z *= RC_SCALE_THROTTLE * (-indiRun.manualMaxUpwardsSpf);
 
         // get yaw rate
         indiRun.rateSpBodyCommanded = coordinatedYaw(DEGREES_TO_RADIANS(getSetpointRate(YAW)));
         LED1_OFF;
+        offboard = 0;
     }
-    //if (FLIGHT_MODE(HORIZON_MODE)) {
-    //    
-    //    //LED1_ON;
-
-    //    // get proper yaw
-    //    float Psi = getYawWithoutSingularity();
-    //    //float Psi = 0.0f;
-
-    //    extern fp_quaternion_t eagle_att_sp;
-
-    //    fp_quaternion_t yawNed = {
-    //       .w = cos_approx(Psi/2.f),
-    //        .x = 0.f,
-    //        .y = 0.f,
-    //        .z = sin_approx(Psi/2.f),
-    //    };
-
-    //    indiRun.attSpNed = chain_quaternion(&yawNed, &eagle_att_sp);
-    //    
-    //    // I shoudl send values between 0 and 1 directly no negative, and this is an accelerations
-    //    indiRun.spfSpBody.V.Z = eagle_throttle_d;
-    //    indiRun.spfSpBody.V.Z *= (-indiRun.manualMaxUpwardsSpf);
-
-    //} 
         else {
-
-        //float Psi = getYawWithoutSingularity();
-        ////float Psi = 0.0f;
-
-        //extern fp_quaternion_t eagle_att_sp;
-
-        //fp_quaternion_t yawNed = {
-        //   .w = cos_approx(Psi/2.f),
-        //    .x = 0.f,
-        //    .y = 0.f,
-        //    .z = sin_approx(Psi/2.f),
-        //};
-
-        //indiRun.attSpNed = chain_quaternion(&yawNed, &eagle_att_sp);
-        
-        // I shoudl send values between 0 and 1 directly no negative, and this is an accelerations
-        //float desired_thrust = eagle_throttle_d;
-        //indiRun.spfSpBody.V.Z = -desired_thrust;
-        //indiRun.spfSpBody.V.Z *= (-indiRun.manualMaxUpwardsSpf);
-
-        // Get values of the trottle just to have a bag
-        //LED1_OFF;
 
         indiRun.controlAttitude = false;
         //// acro
@@ -281,9 +230,8 @@ void getSetpoints(timeUs_t current) {
         float bias = 0.0f;
         float desired_thrust = eagle_throttle_d + bias;
         indiRun.spfSpBody.V.Z = -(1.25f)* desired_thrust;
-        //indiRun.spfSpBody.V.Z = (rcCommand[THROTTLE] - RC_OFFSET_THROTTLE);
-        //indiRun.spfSpBody.V.Z *= RC_SCALE_THROTTLE * (-indiRun.manualMaxUpwardsSpf);
         LED1_ON;
+        offboard = 0;
     }
 }
 

@@ -1,0 +1,237 @@
+# diff all defaults
+
+# version
+# Indiflight / STM32H743 (SH74) 5.0.0 Dec 19 2025 / 02:20:34 (44b0d68+dirty) MSP API: 1.45
+
+# config: YES
+
+# start the command batch
+batch start
+
+# reset configuration to default settings
+defaults nosave
+
+board_name MATEKH743
+manufacturer_id MTKS
+mcu_id 002100303033511335333839
+signature 
+
+# name: INDI
+
+# serial
+#serial 0 0 115200 57600 0 115200
+serial 0 64 115200 57600 0 115200
+#serial 3 0 115200 57600 0 115200
+serial 3 262144 115200 57600 0 115200
+
+# aux
+#aux 0 0 0 900 900 0 0
+aux 0 0 0 1700 2100 0 0
+#aux 1 0 0 900 900 0 0
+aux 1 1 2 900 1300 0 0
+#aux 2 0 0 900 900 0 0
+aux 2 2 2 1300 1700 0 0
+#aux 3 0 0 900 900 0 0
+aux 3 26 1 1700 2100 0 0
+#aux 4 0 0 900 900 0 0
+aux 4 36 3 1700 2100 0 0
+
+# master
+#set gyro_lpf1_static_hz = 250
+set gyro_lpf1_static_hz = 100
+#set gyro_lpf2_static_hz = 500
+set gyro_lpf2_static_hz = 0
+#set dyn_notch_count = 3
+set dyn_notch_count = 0
+#set dyn_notch_q = 300
+set dyn_notch_q = 500
+#set gyro_lpf1_dyn_min_hz = 250
+set gyro_lpf1_dyn_min_hz = 0
+#set gyro_lpf1_dyn_max_hz = 500
+set gyro_lpf1_dyn_max_hz = 250
+#set acc_calibration = 0,0,0,0
+set acc_calibration = 32,4,0,1
+#set serialrx_provider = SBUS
+set serialrx_provider = CRSF
+#set blackbox_sample_rate = 1/4
+set blackbox_sample_rate = 1/2
+#set blackbox_disable_pids = OFF
+set blackbox_disable_pids = ON
+#set blackbox_disable_setpoint = OFF
+set blackbox_disable_setpoint = ON
+#set blackbox_disable_debug = OFF
+set blackbox_disable_debug = ON
+#set blackbox_high_resolution = OFF
+set blackbox_high_resolution = ON
+#set dshot_bidir = OFF
+set dshot_bidir = ON
+#set motor_pwm_protocol = DISABLED
+set motor_pwm_protocol = DSHOT600
+#set failsafe_delay = 15
+set failsafe_delay = 5
+#set failsafe_switch_mode = STAGE1
+set failsafe_switch_mode = KILL
+#set align_board_pitch = 0
+set align_board_pitch = 180
+#set align_board_yaw = 0
+set align_board_yaw = 180
+#set ibata_scale = 250
+set ibata_scale = 280
+#set simplified_gyro_filter_multiplier = 100
+set simplified_gyro_filter_multiplier = 40
+#set osd_rssi_pos = 234
+set osd_rssi_pos = 2080
+#set osd_ah_sbar_pos = 206
+set osd_ah_sbar_pos = 2286
+#set osd_ah_pos = 78
+set osd_ah_pos = 2158
+#set osd_mah_drawn_pos = 234
+set osd_mah_drawn_pos = 2432
+#set osd_avg_cell_voltage_pos = 234
+set osd_avg_cell_voltage_pos = 2456
+#set osd_rtc_date_time_pos = 234
+set osd_rtc_date_time_pos = 2091
+#set osd_log_status_pos = 234
+set osd_log_status_pos = 2444
+#set osd_canvas_width = 53
+set osd_canvas_width = 30
+#set osd_canvas_height = 20
+set osd_canvas_height = 13
+#set debug_mode = NONE
+set debug_mode = GYRO_SCALED
+#set gyro_1_sensor_align = CW0FLIP
+set gyro_1_sensor_align = CW180
+#set gyro_1_align_pitch = 1800
+set gyro_1_align_pitch = 0
+#set gyro_1_align_yaw = 0
+set gyro_1_align_yaw = 1800
+#set gyro_2_sensor_align = CW0FLIP
+set gyro_2_sensor_align = CW180
+#set gyro_2_align_pitch = 1800
+set gyro_2_align_pitch = 0
+#set gyro_2_align_yaw = 0
+set gyro_2_align_yaw = 1800
+#set rpm_filter_min_hz = 100
+set rpm_filter_min_hz = 60
+#set craft_name = -
+set craft_name = INDI
+#set pilot_name = -
+set pilot_name = ACP
+
+profile 0
+
+# profile 0
+#set dterm_lpf1_static_hz = 75
+set dterm_lpf1_static_hz = 0
+#set dterm_lpf2_static_hz = 150
+set dterm_lpf2_static_hz = 0
+#set yaw_lowpass_hz = 100
+set yaw_lowpass_hz = 0
+#set thrust_linear = 0
+set thrust_linear = 55
+#set simplified_dterm_filter = ON
+set simplified_dterm_filter = OFF
+
+profile 1
+
+profile 2
+
+profile 3
+
+rateprofile 0
+
+rateprofile 1
+
+rateprofile 2
+
+rateprofile 3
+
+indiprofile 0
+
+# indiprofile 0
+set indi_attitude_gains = 1800,1800,1800
+set indi_rate_gains = 400,400,770
+set indi_attitude_max_tilt_rate = 990
+set indi_attitude_max_yaw_rate = 900
+set indi_max_rate_setpoint = 1800,1800,1800
+set indi_manual_use_coordinated_yaw = 1
+set indi_manual_max_upwards_accel = 65
+set indi_manual_max_tilt = 85
+set indi_use_increment = 1
+set indi_use_rpm_dot_feedback = 1
+set indi_act_num = 4
+set indi_act_time_constant_ms = 20,20,20,20,25,25,25,25
+set indi_act_max_rpm = 25000,25000,25000,25000,40000,40000,40000,40000
+set indi_act_hover_rpm = 10700,10700,10700,10700,20000,20000,20000,20000
+set indi_act_nonlinearity = 40,40,40,40,50,50,50,50
+set indi_act_limit = 100,100,100,100,100,100,100,100
+set indi_act_g1_fx = 0,0,0,0,0,0,0,0
+set indi_act_g1_fy = 0,0,0,0,0,0,0,0
+set indi_act_g1_fz = -2885,-2885,-2885,-2885,0,0,0,0
+set indi_act_g1_roll = -5408,-5408,5408,5408,0,0,0,0
+set indi_act_g1_pitch = -5000,5000,-5000,5000,0,0,0,0
+set indi_act_g1_yaw = -1646,1646,1646,-1646,0,0,0,0
+set indi_act_g2_roll = 0,0,0,0,0,0,0,0
+set indi_act_g2_pitch = 0,0,0,0,0,0,0,0
+set indi_act_g2_yaw = -307,307,307,-307,0,0,0,0
+set indi_sync_lowpass_hz = 15
+set indi_wls_axes_weights = 1,1,50,50,50,5
+set indi_wls_act_penalties = 1,1,1,1,1,1,1,1
+set indi_wls_act_preferred_state = 0,0,0,0,0,0,0,0
+
+indiprofile 1
+
+indiprofile 2
+
+positionprofile 0
+
+# positionprofile 0
+#set position_horizontal_p = 30
+set position_horizontal_p = 70
+#set position_horizontal_i = 2
+set position_horizontal_i = 5
+#set position_horizontal_d = 40
+set position_horizontal_d = 50
+#set position_max_horizontal_speed = 250
+set position_max_horizontal_speed = 2000
+#set position_max_horizontal_accel = 500
+set position_max_horizontal_accel = 15000
+#set position_max_tilt = 30
+set position_max_tilt = 180
+#set position_vertical_p = 30
+set position_vertical_p = 50
+#set position_vertical_i = 2
+set position_vertical_i = 5
+#set position_vertical_d = 30
+set position_vertical_d = 40
+#set position_max_upwards_speed = 100
+set position_max_upwards_speed = 500
+#set position_max_downwards_speed = 100
+set position_max_downwards_speed = 500
+#set position_max_upwards_accel = 500
+set position_max_upwards_accel = 3000
+#set position_max_downwards_accel = 500
+set position_max_downwards_accel = 800
+#set position_yaw_p = 30
+set position_yaw_p = 50
+#set position_use_thrust_attenuation = 1
+set position_use_thrust_attenuation = 0
+
+positionprofile 1
+
+positionprofile 2
+
+# restore original profile selection
+profile 0
+
+# restore original rateprofile selection
+rateprofile 0
+
+# restore original indi profile selection
+indiprofile 0
+
+# restore original position profile selection
+positionprofile 0
+
+# save configuration
+save
