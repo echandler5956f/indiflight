@@ -220,6 +220,10 @@ void getSetpoints(timeUs_t current) {
     }
         else {
 
+        // We shoudl implement some logic to switch between attitude and acro mode
+        // eagle_active_attitude and eagle_active_acro flags are available
+        // Just Acro Mode Works now
+
         indiRun.controlAttitude = false;
         //// acro
         indiRun.rateSpBodyCommanded.V.X = eagle_wx_d;
@@ -231,7 +235,9 @@ void getSetpoints(timeUs_t current) {
         float desired_thrust = eagle_throttle_d + bias;
         indiRun.spfSpBody.V.Z = -(1.25f)* desired_thrust;
         LED1_ON;
-        offboard = 0;
+
+        // Set Flag offboard Mode
+        offboard = 1;
     }
 }
 
