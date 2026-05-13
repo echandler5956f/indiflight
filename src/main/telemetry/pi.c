@@ -88,6 +88,14 @@ uint8_t offboard = 0;
 float eagle_wx_d      = 0.0f;
 float eagle_wy_d      = 0.0f;
 float eagle_wz_d      = 0.0f;
+uint8_t eagle_active_pseudo = 0;
+timeUs_t eagle_pseudo_rx_us = 0;
+float eagle_spf_x = 0.0f;
+float eagle_spf_y = 0.0f;
+float eagle_spf_z = 0.0f;
+float eagle_alpha_x = 0.0f;
+float eagle_alpha_y = 0.0f;
+float eagle_alpha_z = 0.0f;
 fp_quaternion_t eagle_att_sp = {
     .w = 1.0f,
     .x = 0.0f,
@@ -264,6 +272,9 @@ static void processNewMessage(uint8_t msgId)
     case PI_MSG_EAGLE_OFFBOARD_ID: {
         extern pi_EAGLE_OFFBOARD_t *piMsgEagleOffboardRx;
         if (piMsgEagleOffboardRx) {
+            eagle_active_pseudo = 0;
+            eagle_pseudo_rx_us = 0;
+
             eagle_active_attitude = piMsgEagleOffboardRx->active_attitude;
             eagle_active_acro = piMsgEagleOffboardRx->active_acro;
 
@@ -281,6 +292,39 @@ static void processNewMessage(uint8_t msgId)
             eagle_att_sp.y = piMsgEagleOffboardRx->qy_d;
             eagle_att_sp.z = piMsgEagleOffboardRx->qz_d;
 
+        }
+        break;
+    }
+#endif
+
+#if (PI_MSG_EAGLE_PSEUDOCONTROL_MODE & PI_RX)
+    case PI_MSG_EAGLE_PSEUDOCONTROL_ID: {
+        extern pi_EAGLE_PSEUDOCONTROL_t *piMsgEaglePseudocontrolRx;
+        if (piMsgEaglePseudocontrolRx) {
+            eagle_active_pseudo = piMsgEaglePseudocontrolRx->active_pseudo;
+            eagle_pseudo_rx_us = micros();
+
+            if (!eagle_active_pseudo) {
+                eagle_throttle_d = 0.0f;
+                eagle_wx_d = 0.0f;
+                eagle_wy_d = 0.0f;
+                eagle_wz_d = 0.0f;
+                eagle_spf_x = 0.0f;
+                eagle_spf_y = 0.0f;
+                eagle_spf_z = 0.0f;
+                eagle_alpha_x = 0.0f;
+                eagle_alpha_y = 0.0f;
+                eagle_alpha_z = 0.0f;
+                break;
+            }
+
+            eagle_spf_x = 0.0f;
+            eagle_spf_y = 0.0f;
+            eagle_spf_z = piMsgEaglePseudocontrolRx->spf_z;
+
+            eagle_alpha_x = piMsgEaglePseudocontrolRx->alpha_x;
+            eagle_alpha_y = piMsgEaglePseudocontrolRx->alpha_y;
+            eagle_alpha_z = piMsgEaglePseudocontrolRx->alpha_z;
         }
         break;
     }

@@ -77,6 +77,7 @@ FAST_DATA_ZERO_INIT indiRuntime_t indiRun;
 
 #define RC_SCALE_THROTTLE 0.001f
 #define RC_OFFSET_THROTTLE 1000.f
+#define EAGLE_PSEUDO_TIMEOUT_US 100000
 
 // refurbish this code somehow
 #if (MAXU > AS_N_U) || (MAXV > AS_N_V)
@@ -137,6 +138,7 @@ void getSetpoints(timeUs_t current) {
     indiRun.bypassControl = false;
     indiRun.controlAttitude = true;
     indiRun.trackAttitudeYaw = false;
+    indiRun.usePseudoControl = false;
 
     // update state machines
 #ifdef USE_CATAPULT
@@ -220,20 +222,43 @@ void getSetpoints(timeUs_t current) {
     }
         else {
 
-        // We shoudl implement some logic to switch between attitude and acro mode
-        // eagle_active_attitude and eagle_active_acro flags are available
-        // Just Acro Mode Works now
+        bool pseudo_requested = (eagle_active_pseudo != 0);
+        bool pseudo_fresh = pseudo_requested
+            && (cmpTimeUs(current, eagle_pseudo_rx_us) < EAGLE_PSEUDO_TIMEOUT_US);
 
-        indiRun.controlAttitude = false;
-        //// acro
-        indiRun.rateSpBodyCommanded.V.X = eagle_wx_d;
-        indiRun.rateSpBodyCommanded.V.Y = eagle_wy_d; 
-        indiRun.rateSpBodyCommanded.V.Z = eagle_wz_d;
+        if (pseudo_requested) {
+            indiRun.controlAttitude = false;
+            indiRun.trackAttitudeYaw = false;
+            indiRun.usePseudoControl = true;
 
-        //// convert throttle
-        float bias = 0.0f;
-        float desired_thrust = eagle_throttle_d + bias;
-        indiRun.spfSpBody.V.Z = -(1.25f)* desired_thrust;
+            if (pseudo_fresh) {
+                indiRun.spfSpBody.V.X = 0.0f;
+                indiRun.spfSpBody.V.Y = 0.0f;
+                indiRun.spfSpBody.V.Z = eagle_spf_z;
+
+                indiRun.rateDotSpBody.V.X = eagle_alpha_x;
+                indiRun.rateDotSpBody.V.Y = eagle_alpha_y;
+                indiRun.rateDotSpBody.V.Z = eagle_alpha_z;
+            } else {
+                indiRun.spfSpBody.V.X = 0.0f;
+                indiRun.spfSpBody.V.Y = 0.0f;
+                indiRun.spfSpBody.V.Z = 0.0f;
+
+                indiRun.rateDotSpBody.V.X = 0.0f;
+                indiRun.rateDotSpBody.V.Y = 0.0f;
+                indiRun.rateDotSpBody.V.Z = 0.0f;
+            }
+        } else {
+            // Legacy EAGLE acro path: offboard throttle plus body-rate setpoints.
+            indiRun.controlAttitude = false;
+            indiRun.rateSpBodyCommanded.V.X = eagle_wx_d;
+            indiRun.rateSpBodyCommanded.V.Y = eagle_wy_d;
+            indiRun.rateSpBodyCommanded.V.Z = eagle_wz_d;
+
+            float bias = 0.0f;
+            float desired_thrust = eagle_throttle_d + bias;
+            indiRun.spfSpBody.V.Z = -(1.25f)* desired_thrust;
+        }
         LED1_ON;
 
         // Set Flag offboard Mode
@@ -246,6 +271,10 @@ FAST_CODE
 #endif
 void getAlphaSpBody(timeUs_t current) {
     UNUSED(current);
+
+    if (indiRun.usePseudoControl) {
+        return;
+    }
 
     fp_quaternion_t attEstNed;
     getAttitudeQuaternion(&attEstNed);

@@ -195,6 +195,7 @@ typedef struct indiRuntime_s {
     bool bypassControl; // no control at all. u and d are unmodified by loop
     bool controlAttitude; // attempt to reach tilt given by attSpNed
     bool trackAttitudeYaw; // also attempt to reach yaw given by attSpNed
+    bool usePseudoControl; // external specific-force and angular-acceleration setpoint
 } indiRuntime_t;
 
 #define INDI_PROFILE_COUNT 3

@@ -83,3 +83,8 @@
 #define USE_ADC
 
 #define USE_CUSTOM_DEFAULTS
+#define USE_INDI
+
+// This lab target does not use the legacy I2C OLED dashboard, and the dashboard
+// GPS page references stale GPS debug symbols that are no longer present.
+#undef USE_DASHBOARD

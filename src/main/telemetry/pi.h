@@ -29,6 +29,7 @@
 
 #include <string.h>
 #include "common/maths.h"
+#include "drivers/time.h"
 
 extern float lastOffboardZ;
 
@@ -39,6 +40,15 @@ extern float eagle_wx_d;
 extern float eagle_wy_d;
 extern float eagle_wz_d;
 extern uint8_t offboard;
+
+extern uint8_t eagle_active_pseudo;
+extern timeUs_t eagle_pseudo_rx_us;
+extern float eagle_spf_x;
+extern float eagle_spf_y;
+extern float eagle_spf_z;
+extern float eagle_alpha_x;
+extern float eagle_alpha_y;
+extern float eagle_alpha_z;
 
 extern uint8_t eagle_active_offboard;
 extern uint8_t eagle_active_attitude;

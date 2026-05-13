@@ -227,6 +227,7 @@ void initIndiRuntime(void) {
     indiRun.bypassControl = false; // no control at all. u and d are unmodified by loop
     indiRun.controlAttitude = true; // attempt to reach tilt given by attSpNed
     indiRun.trackAttitudeYaw = false; // also attempt to reach yaw given by attSpNed
+    indiRun.usePseudoControl = false; // external specific-force and angular-acceleration setpoint
 
     // ---- filters
     for (int axis = FD_ROLL; axis <= FD_YAW; axis++) {
