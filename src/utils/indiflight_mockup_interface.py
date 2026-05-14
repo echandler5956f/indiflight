@@ -87,6 +87,8 @@ class IndiflightSITLMockup():
 
         self.posSp = np.zeros(3, dtype=ct.c_float)
         self.yawSp = 0.
+        self.spf = np.zeros(3, dtype=ct.c_float)
+        self.alpha = np.zeros(3, dtype=ct.c_float)
 
         try:
             os.remove("./eeprom.bin")
@@ -110,6 +112,7 @@ class IndiflightSITLMockup():
         self.lib.setMotorSpeed.argtypes = [float_ptr, ct.c_int]
         self.lib.setMocap.argtypes = [float_ptr, float_ptr, float_ptr]
         self.lib.setPosSetpoint.argtypes = [float_ptr, ct.c_float]
+        self.lib.setPseudoControl.argtypes = [float_ptr, float_ptr, ct.c_uint8]
         self.lib.getMotorOutputCommands.argtypes = [float_ptr, ct.c_int]
         self.lib.tick.argtypes = [timeUs_t]
         self.lib.processCharacterInteractive.argtypes = [ct.c_char]
@@ -189,6 +192,18 @@ class IndiflightSITLMockup():
         self.posSp[:] = pos
         self.yawSp = yaw
         self.lib.setPosSetpoint(self.posSp, self.yawSp)
+
+    def sendPseudoControl(self, spf, alpha, active=True):
+        self.spf[:] = spf
+        self.alpha[:] = alpha
+        self.spf[0] = 0.
+        self.spf[1] = 0.
+        self.lib.setPseudoControl(self.spf, self.alpha, 1 if active else 0)
+
+    def disablePseudoControl(self):
+        self.spf[:] = 0.
+        self.alpha[:] = 0.
+        self.lib.setPseudoControl(self.spf, self.alpha, 0)
 
     def getMotorCommands(self):
         self.lib.getMotorOutputCommands(self.motorCommands, self.N)

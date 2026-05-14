@@ -44,6 +44,7 @@
 #include "io/external_pos.h"
 #include "fc/tasks.h"
 #include "scheduler/scheduler.h"
+#include "telemetry/pi.h"
 
 #ifndef USE_TELEMETRY_PI
 #error "MOCKUP target requires USE_TELEMETRY_PI"
@@ -112,6 +113,27 @@ void setPosSetpoint(const float *pos, const float yaw) {
 
     posSpNed.psi = yaw;
     posSpNed.trackPsi = true;
+}
+
+void setPseudoControl(const float *spf_frd, const float *alpha_frd, const uint8_t active) {
+    eagle_active_pseudo = active ? 1 : 0;
+    eagle_pseudo_rx_us = micros();
+
+    eagle_spf_x = 0.0f;
+    eagle_spf_y = 0.0f;
+
+    if (!eagle_active_pseudo) {
+        eagle_spf_z = 0.0f;
+        eagle_alpha_x = 0.0f;
+        eagle_alpha_y = 0.0f;
+        eagle_alpha_z = 0.0f;
+        return;
+    }
+
+    eagle_spf_z = spf_frd[2];
+    eagle_alpha_x = alpha_frd[0];
+    eagle_alpha_y = alpha_frd[1];
+    eagle_alpha_z = alpha_frd[2];
 }
 
 void getMotorOutputCommands(float *cmd, int n) {
