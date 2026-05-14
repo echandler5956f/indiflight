@@ -118,6 +118,8 @@ void setPosSetpoint(const float *pos, const float yaw) {
 void setPseudoControl(const float *spf_frd, const float *alpha_frd, const uint8_t active) {
     eagle_active_pseudo = active ? 1 : 0;
     eagle_pseudo_rx_us = micros();
+    eagle_active_attitude = 0;
+    eagle_active_acro = 0;
 
     eagle_spf_x = 0.0f;
     eagle_spf_y = 0.0f;
@@ -134,6 +136,27 @@ void setPseudoControl(const float *spf_frd, const float *alpha_frd, const uint8_
     eagle_alpha_x = alpha_frd[0];
     eagle_alpha_y = alpha_frd[1];
     eagle_alpha_z = alpha_frd[2];
+}
+
+void setLegacyTrpyCommand(const float throttle_d, const float *rate_frd, const uint8_t active) {
+    eagle_active_pseudo = 0;
+    eagle_pseudo_rx_us = 0;
+
+    eagle_active_attitude = 0;
+    eagle_active_acro = active ? 1 : 0;
+
+    if (!eagle_active_acro) {
+        eagle_throttle_d = 0.0f;
+        eagle_wx_d = 0.0f;
+        eagle_wy_d = 0.0f;
+        eagle_wz_d = 0.0f;
+        return;
+    }
+
+    eagle_throttle_d = throttle_d;
+    eagle_wx_d = rate_frd[0];
+    eagle_wy_d = rate_frd[1];
+    eagle_wz_d = rate_frd[2];
 }
 
 void getMotorOutputCommands(float *cmd, int n) {

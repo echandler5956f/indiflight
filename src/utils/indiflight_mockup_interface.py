@@ -89,6 +89,7 @@ class IndiflightSITLMockup():
         self.yawSp = 0.
         self.spf = np.zeros(3, dtype=ct.c_float)
         self.alpha = np.zeros(3, dtype=ct.c_float)
+        self.rate = np.zeros(3, dtype=ct.c_float)
 
         try:
             os.remove("./eeprom.bin")
@@ -113,6 +114,7 @@ class IndiflightSITLMockup():
         self.lib.setMocap.argtypes = [float_ptr, float_ptr, float_ptr]
         self.lib.setPosSetpoint.argtypes = [float_ptr, ct.c_float]
         self.lib.setPseudoControl.argtypes = [float_ptr, float_ptr, ct.c_uint8]
+        self.lib.setLegacyTrpyCommand.argtypes = [ct.c_float, float_ptr, ct.c_uint8]
         self.lib.getMotorOutputCommands.argtypes = [float_ptr, ct.c_int]
         self.lib.tick.argtypes = [timeUs_t]
         self.lib.processCharacterInteractive.argtypes = [ct.c_char]
@@ -204,6 +206,14 @@ class IndiflightSITLMockup():
         self.spf[:] = 0.
         self.alpha[:] = 0.
         self.lib.setPseudoControl(self.spf, self.alpha, 0)
+
+    def sendLegacyTrpyCommand(self, throttle_d, rate_frd, active=True):
+        self.rate[:] = rate_frd
+        self.lib.setLegacyTrpyCommand(ct.c_float(throttle_d), self.rate, 1 if active else 0)
+
+    def disableLegacyTrpyCommand(self):
+        self.rate[:] = 0.
+        self.lib.setLegacyTrpyCommand(ct.c_float(0.0), self.rate, 0)
 
     def getMotorCommands(self):
         self.lib.getMotorOutputCommands(self.motorCommands, self.N)
